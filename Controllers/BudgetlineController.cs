@@ -38,20 +38,27 @@ namespace Practica01.Controllers
             return CreatedAtAction(nameof(GetAll), new { id = budgetLine.Id }, budgetLine);
         }
         [HttpGet]
-        public async Task<BudgetlineResponseDto>buscarporid(int id)
-        {
-           var data=await _context.BudgetLines.Where(bl=>bl.State==Enums.States.enabled && bl.DeletedAt==null)
-           .Select(
-            bl =>new BudgetlineResponseDto(
-                bl.Id,
-                bl.Code,
-                bl.Name,
-                bl.DependsOf,
-                bl.Slug,
-                
-            )).ToString();
-            return data;
-        }
+        // public async Task<BudgetlineResponseDto?> BuscarPorId(int id)
+        // {
+        // var dto = await _context.BudgetLines
+        //     .Where(bl => bl.Id == id && bl.State == Enums.States.enabled && bl.DeletedAt == null)
+        //     .Select(bl => new BudgetlineResponseDto(
+        //         bl.Id,
+        //         bl.Code,
+        //         bl.Name,
+        //         bl.DependsOf,
+        //         bl.ParentBudgetLine != null ? bl.ParentBudgetLine.Name : null,
+        //         bl.SubBudgetLines
+        //         .Where(sub => sub.State == Enums.States.enabled && sub.DeletedAt == null)
+        //         .Select(sub => new BugetLineSummaryDto(
+        //             sub.Id,
+        //             sub.Code,
+        //             sub.Slug
+        //         ))
+        //     ))
+        // .FirstOrDefaultAsync();
+        // return dto;
+        // }   
         [HttpPut("{id}")]
         public async Task<BudgetLine>Update(int id,BudgetLine budgetLine)
         {
@@ -76,6 +83,36 @@ namespace Practica01.Controllers
             }
         }
 
+        [HttpGet("slug/{slug}")]
+        public async Task<ActionResult<BudgetLine>> BuscarPorSlug(string slug)
+        {
+            var line = await _context.BudgetLines
+            .FirstOrDefaultAsync(bl => bl.Slug == slug && bl.DeletedAt == null);
+
+        if (line == null)
+            return NotFound();
+
+        return Ok(line);
+        }
+        [HttpPut("slug/{slug}")]
+        public async Task<ActionResult<BudgetLine>> UpdateBySlug(string slug, BudgetLine budgetLine)
+        {
+            var line = await _context.BudgetLines
+            .FirstOrDefaultAsync(bl => bl.Slug == slug && bl.DeletedAt == null);
+
+        if (line == null)
+        return NotFound();
+
+        line.Code = budgetLine.Code;
+        line.Name = budgetLine.Name;
+        line.Slug = budgetLine.Slug;
+        line.DependsOf = budgetLine.DependsOf;
+        line.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return Ok(line);
+    }   
 
     }
 }
