@@ -5,6 +5,7 @@ using Practica01.Data;
 using Practica01.Models;
 using Practica01.Dto;
 using System.Runtime.Intrinsics.X86;
+using Microsoft.AspNetCore.Authorization;
 namespace Practica01.Controllers
 {
     [Route("api/v1/Budgetline")]
@@ -16,6 +17,8 @@ namespace Practica01.Controllers
         {
             _context=context;
         }
+
+        [Authorize]
 
         [HttpGet]
         public async Task<IEnumerable<BudgetLine>> GetAll()
@@ -37,7 +40,7 @@ namespace Practica01.Controllers
 
             return CreatedAtAction(nameof(GetAll), new { id = budgetLine.Id }, budgetLine);
         }
-        [HttpGet]
+        
         // public async Task<BudgetlineResponseDto?> BuscarPorId(int id)
         // {
         // var dto = await _context.BudgetLines
@@ -60,6 +63,8 @@ namespace Practica01.Controllers
         // return dto;
         // }   
         [HttpPut("{id}")]
+
+        
         public async Task<BudgetLine>Update(int id,BudgetLine budgetLine)
         {
             BudgetLine budgetLineUpdatedAt=null;

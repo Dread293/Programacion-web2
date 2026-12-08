@@ -29,7 +29,7 @@ public class JwtService
         };
         var Token=new JwtSecurityToken(
             issuer:jwSetting["Issuer"],
-            audience:jwSetting["Audiennce"],
+            audience:jwSetting["Audience"],
             claims:claims,
             expires:DateTime.UtcNow.AddMinutes(double.Parse(jwSetting["ExpireMinutes"]!)),
             signingCredentials:credentials

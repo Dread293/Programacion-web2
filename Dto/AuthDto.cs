@@ -7,4 +7,4 @@ public record AuthRequestDto(
 
 public record AuthResponseDto(
     string Token
-);
+);  
